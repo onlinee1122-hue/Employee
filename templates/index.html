@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaGoat HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --v1:#7C3AED; --v2:#4F46E5;
+  --grad:linear-gradient(135deg,#7C3AED 0%,#4F46E5 100%);
+  --bg:#F4F2FE; --card:#FFFFFF; --text:#1E1B4B; --muted:#6B7280; --border:#E8E6F5;
+  --radius:16px; --shadow:0 4px 24px rgba(79,70,229,.08);
+  --font-display:'Sora',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.01em}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+i[data-lucide]{width:18px;height:18px;stroke-width:2}
+
+/* ---------- Login ---------- */
+.login{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.login-art{position:relative;overflow:hidden;background:var(--grad);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between}
+.login-art::before,.login-art::after{content:"";position:absolute;border-radius:50%;filter:blur(2px)}
+.login-art::before{width:520px;height:520px;right:-180px;top:-160px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+.login-art::after{width:420px;height:420px;left:-140px;bottom:-140px;background:radial-gradient(circle at 60% 40%,rgba(236,72,153,.55),rgba(236,72,153,0) 70%)}
+.login-art>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:700;font-size:22px}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-weight:800;font-size:16px;backdrop-filter:blur(6px)}
+.login-art h1{font-size:44px;line-height:1.1;font-weight:800;max-width:460px}
+.login-art p.lead{margin-top:16px;max-width:440px;opacity:.88;font-size:16px}
+.art-points{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.art-points div{display:flex;align-items:center;gap:10px;opacity:.92}
+.art-points i{background:rgba(255,255,255,.2);border-radius:8px;padding:5px;width:28px;height:28px}
+.login-art small{opacity:.7}
+.login-form-wrap{display:flex;align-items:center;justify-content:center;padding:40px;background:#fff}
+.login-card{width:100%;max-width:400px}
+.login-card h2{font-size:30px;font-weight:700}
+.login-card .sub{color:var(--muted);margin:6px 0 28px}
+.login-hint{margin-top:18px;padding:12px 14px;border-radius:12px;background:#F5F3FF;color:#5B21B6;font-size:13px}
+.login-hint code{font-family:var(--font-mono);font-weight:600}
+.error-msg{color:#DC2626;background:#FEF2F2;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+
+/* ---------- Forms ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label{font-weight:600;font-size:13px}
+.input,select.input,textarea.input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;font-family:inherit;font-size:14px;background:#fff;color:var(--text);outline:none;transition:.15s}
+.input:focus{border-color:var(--v1);box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+.input[readonly]{background:#F8F7FF;color:var(--muted)}
+textarea.input{resize:vertical;min-height:84px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;border:none;font-weight:600;font-size:14px;transition:.15s}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(79,70,229,.4)}
+.btn-primary:disabled{opacity:.6;transform:none;cursor:not-allowed}
+.btn-ghost{background:#fff;border:1.5px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--v1);color:var(--v1)}
+.btn-danger{background:#DC2626;color:#fff}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn-block{width:100%;padding:13px}
+
+/* ---------- App Shell ---------- */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:var(--grad);color:#fff;padding:24px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40}
+.sidebar .brand{padding:0 10px 28px;font-size:20px}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:rgba(255,255,255,.8);text-decoration:none;font-weight:500;transition:.15s}
+.nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav a.active{background:#fff;color:var(--v2);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.logout-btn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-weight:600}
+.logout-btn:hover{background:rgba(255,255,255,.2)}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:14px;padding:18px 32px;background:rgba(255,255,255,.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30}
+.topbar h2{font-size:22px;font-weight:700;flex:1}
+.menu-btn{display:none;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:8px}
+.user-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);padding:6px 14px 6px 6px;border-radius:999px;font-weight:600;font-size:13px}
+.user-chip .dot{width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:12px;font-family:var(--font-display)}
+#view{padding:28px 32px 48px}
+
+/* ---------- Dashboard ---------- */
+.grid-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-bottom:22px}
+.stat{border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.6);box-shadow:var(--shadow)}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;color:#fff}
+.stat .label{color:var(--muted);font-weight:500;font-size:13px}
+.stat .value{font-family:var(--font-display);font-size:28px;font-weight:700;margin-top:2px}
+.stat .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.c-blue{background:linear-gradient(145deg,#EFF6FF,#DBEAFE)} .c-blue .ic{background:linear-gradient(135deg,#3B82F6,#2563EB)}
+.c-green{background:linear-gradient(145deg,#ECFDF5,#D1FAE5)} .c-green .ic{background:linear-gradient(135deg,#10B981,#059669)}
+.c-orange{background:linear-gradient(145deg,#FFF7ED,#FFEDD5)} .c-orange .ic{background:linear-gradient(135deg,#F97316,#EA580C)}
+.c-pink{background:linear-gradient(145deg,#FDF2F8,#FCE7F3)} .c-pink .ic{background:linear-gradient(135deg,#EC4899,#DB2777)}
+.c-cyan{background:linear-gradient(145deg,#ECFEFF,#CFFAFE)} .c-cyan .ic{background:linear-gradient(135deg,#06B6D4,#0891B2)}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.panel{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);min-width:0}
+.panel h3{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.chart-box{position:relative;height:270px}
+.emp-list{height:270px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:6px}
+.emp-list::-webkit-scrollbar,.table-wrap::-webkit-scrollbar{width:8px;height:8px}
+.emp-list::-webkit-scrollbar-thumb,.table-wrap::-webkit-scrollbar-thumb{background:#D8D4F5;border-radius:8px}
+.emp-row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;transition:.15s}
+.emp-row:hover{background:#F8F7FF}
+.emp-row .name{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#EDE9FE;flex-shrink:0}
+.avatar.lg{width:72px;height:72px;border:3px solid #EDE9FE}
+.avatar.sm{width:24px;height:24px}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+
+/* ---------- Sections ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;background:#fff;padding:14px;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow)}
+.search-box{position:relative;flex:1 1 240px;min-width:200px}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px}
+.search-box .input{padding-left:38px}
+.toolbar select.input{width:auto;min-width:150px}
+.date-range{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:600}
+.date-range .input{width:auto;padding:9px 10px}
+.toolbar .spacer{flex:0 0 auto;margin-left:auto}
+.table-card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:14px 18px;background:#FAF9FF;border-bottom:1px solid var(--border);font-weight:600;white-space:nowrap}
+td{padding:13px 18px;border-bottom:1px solid #F0EEFA;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FCFBFF}
+.cell-person{display:flex;align-items:center;gap:12px}
+.cell-person .t{font-weight:600}
+.cell-person .s{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:6px;justify-content:flex-end;white-space:nowrap}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);background:#fff;display:grid;place-items:center;color:var(--muted);transition:.15s}
+.icon-btn:hover.edit{border-color:var(--v2);color:var(--v2);background:#EEF2FF}
+.icon-btn:hover.del{border-color:#DC2626;color:#DC2626;background:#FEF2F2}
+.icon-btn i{width:16px;height:16px}
+.table-foot{padding:12px 18px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--border);background:#FAF9FF}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-width:340px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#F5F3FF;border:1px solid #E4DDFB;border-radius:999px;padding:3px 6px 3px 4px;font-size:12px;font-weight:500}
+.chip button{border:none;background:none;color:#9CA3AF;display:grid;place-items:center;padding:0}
+.chip button:hover{color:#DC2626}
+.chip button i{width:13px;height:13px}
+.muted{color:var(--muted)}
+.skeleton{height:220px;border-radius:var(--radius);background:linear-gradient(90deg,#EFEDFB 25%,#F8F7FF 50%,#EFEDFB 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(30,27,75,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;animation:fade .15s}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(30,27,75,.35);animation:pop .18s}
+.modal.sm{max-width:440px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:18px}
+.modal-body{padding:22px 24px;overflow-y:auto}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:#FAF9FF;border-radius:0 0 20px 20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.form-grid .full{grid-column:1/-1}
+.img-row{display:flex;align-items:center;gap:16px}
+.img-row small{display:block;color:var(--muted);margin-top:6px;font-size:12px}
+.img-row .btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:200}
+.toast{background:#1E1B4B;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:500;animation:pop .2s;display:flex;align-items:center;gap:10px}
+.toast.err{background:#B91C1C}.toast.ok{background:#047857}
+
+@media(max-width:1280px){.grid-stats{grid-template-columns:repeat(3,1fr)}.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:960px){
+  .login{grid-template-columns:1fr}.login-art{display:none}
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;width:260px;transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:none}
+  .menu-btn{display:grid}
+  .topbar,#view{padding-left:16px;padding-right:16px}
+  .grid-3,.grid-2{grid-template-columns:1fr}.grid-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){.grid-stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.user-chip span.n{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login-view" class="login hidden">
+  <div class="login-art">
+    <div class="brand"><div class="brand-mark">JG</div> JavaGoat HR</div>
+    <div>
+      <h1>People operations, beautifully simple.</h1>
+      <p class="lead">Manage employees, attendance, leaves and payroll from one vibrant workspace built for growing teams.</p>
+      <div class="art-points">
+        <div><i data-lucide="users"></i> Complete employee records with profile photos</div>
+        <div><i data-lucide="calendar-check"></i> Attendance and leave tracking in real time</div>
+        <div><i data-lucide="wallet"></i> One-click payroll with auto-filled salaries</div>
+      </div>
+    </div>
+    <small>&copy; JavaGoat HR. All rights reserved.</small>
+  </div>
+  <div class="login-form-wrap">
+    <form class="login-card" id="login-form" autocomplete="on">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to your JavaGoat HR workspace.</p>
+      <div id="login-error" class="error-msg hidden"></div>
+      <div class="field"><label for="login-email">Email</label><input class="input" id="login-email" type="email" required placeholder="admin@javagoat.hr" autocomplete="username"></div>
+      <div class="field"><label for="login-pass">Password</label><input class="input" id="login-pass" type="password" required placeholder="Enter your password" autocomplete="current-password"></div>
+      <button class="btn btn-primary btn-block" id="login-btn" type="submit"><i data-lucide="log-in"></i> Sign in</button>
+      <div class="login-hint">Demo login: <code>admin@javagoat.hr</code> / <code>password123</code></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app-view" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">JG</div> JavaGoat HR</div>
+    <nav class="nav" id="nav"></nav>
+    <button class="logout-btn" id="logout-btn"><i data-lucide="log-out"></i> Logout</button>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Menu"><i data-lucide="menu"></i></button>
+      <h2 id="page-title">Dashboard</h2>
+      <div class="user-chip"><div class="dot" id="user-dot">A</div><span class="n" id="user-name">Admin</span></div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<script>
+/* =========================================================
+   JavaGoat HR - Frontend SPA
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+const TOKEN_KEY = 'javagoat_token', USER_KEY = 'javagoat_user';
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const monthStr = () => new Date().toISOString().slice(0, 7);
+const money = n => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0}).format(Number(n || 0));
+const fmtDate = s => s ? new Date(s + 'T00:00:00').toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'}) : '—';
+const fmtMonth = s => s ? new Date(s + '-01T00:00:00').toLocaleDateString(undefined, {year:'numeric', month:'long'}) : '—';
+const fmtTime = s => s ? String(s).slice(0, 5) : '—';
+
+const state = { rows: {}, lookups: { departments: [], positions: [], employees: [] }, ui: {} };
+let charts = [];
+
+/* ---------- Avatars & pills ---------- */
+const defaultAvatar = name => 'https://api.dicebear.com/7.x/initials/svg?backgroundColor=6D28D9&textColor=ffffff&seed=' + encodeURIComponent(name || 'User');
+const avatarOf = e => (e && e.profile_pic) ? e.profile_pic : defaultAvatar(e && e.name);
+const PILL = { green:'#059669', amber:'#D97706', red:'#DC2626', blue:'#2563EB', gray:'#6B7280' };
+const STATUS_COLOR = {
+  'Active':'green','On Leave':'amber','Inactive':'gray',
+  'Present':'green','Absent':'red','Late':'amber','Half Day':'blue',
+  'Pending':'amber','Approved':'green','Rejected':'red','Paid':'green'
+};
+const POS_PALETTE = ['#7C3AED','#2563EB','#059669','#D97706','#DB2777','#0891B2','#DC2626','#4F46E5','#65A30D','#EA580C'];
+const pill = (text, hex) => `<span class="pill" style="background:${hex}1F;color:${hex}">${esc(text)}</span>`;
+const statusPill = s => pill(s || '—', PILL[STATUS_COLOR[s] || 'gray']);
+const hashColor = str => { let h = 0; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return POS_PALETTE[h % POS_PALETTE.length]; };
+const positionPill = t => t ? pill(t, hashColor(t)) : pill('Unassigned', PILL.gray);
+const empById = id => state.lookups.employees.find(e => String(e.id) === String(id));
+const lk = (key, label) => state.lookups[key].map(x => ({ value: String(x.id), label: x[label] }));
+
+/* ---------- API ---------- */
+const getToken = () => localStorage.getItem(TOKEN_KEY);
+async function api(path, method = 'GET', body) {
+  const headers = { 'Content-Type': 'application/json' };
+  const t = getToken();
+  if (t) headers.Authorization = 'Bearer ' + t;
+  const res = await fetch('/api' + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (res.status === 401 && path !== '/login') { logout(); throw new Error('Session expired. Please sign in again.'); }
+  if (!res.ok) throw new Error((data && data.error) || 'Request failed (' + res.status + ')');
+  return data;
+}
+
+/* ---------- Toasts & Modals ---------- */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+function openModal({ title, body, footer, small }) {
+  $('#modal-root').innerHTML = `
+    <div class="overlay" id="overlay">
+      <div class="modal ${small ? 'sm' : ''}" role="dialog" aria-modal="true">
+        <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" id="modal-x" aria-label="Close"><i data-lucide="x"></i></button></div>
+        <div class="modal-body">${body}</div>
+        <div class="modal-foot">${footer}</div>
+      </div>
+    </div>`;
+  icons();
+  $('#modal-x').onclick = closeModal;
+  $('#overlay').addEventListener('mousedown', e => { if (e.target.id === 'overlay') closeModal(); });
+  return $('.modal');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function confirmDelete(label) {
+  return new Promise(resolve => {
+    openModal({
+      title: 'Confirm deletion', small: true,
+      body: `<p>Are you sure you want to delete <strong>${esc(label)}</strong>? This action cannot be undone.</p>`,
+      footer: `<button class="btn btn-ghost" id="c-no">Cancel</button><button class="btn btn-danger" id="c-yes">Delete</button>`
+    });
+    $('#c-no').onclick = () => { closeModal(); resolve(false); };
+    $('#c-yes').onclick = () => { closeModal(); resolve(true); };
+  });
+}
+
+/* ---------- Image resize (Canvas, max 200x200 -> Base64) ---------- */
+function resizeImage(file, max = 200) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject(new Error('Please choose an image file'));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.onload = () => {
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* =========================================================
+   Section configuration
+   ========================================================= */
+const personCell = id => {
+  const e = empById(id);
+  return `<div class="cell-person"><img class="avatar" src="${esc(avatarOf(e))}" alt=""><div><div class="t">${esc(e ? e.name : 'Unknown')}</div><div class="s">${esc(e ? (e.position_title || e.email || '') : '')}</div></div></div>`;
+};
+const empFilter = () => ({ id:'emp', label:'All Employees', options:() => lk('employees', 'name'), test:(r, v) => String(r.employee_id) === v });
+const deptViaEmp = () => ({ id:'dept', label:'All Departments', options:() => lk('departments', 'name'),
+  test:(r, v) => { const e = empById(r.employee_id); return e && String(e.department_id) === v; } });
+
+const SECTIONS = {
+  employees: {
+    title:'Employees', singular:'Employee', endpoint:'employees',
+    searchText: r => [r.name, r.email, r.phone, r.department_name, r.position_title].join(' '),
+    filters: [
+      { id:'status', label:'All Statuses', options:['Active','On Leave','Inactive'], test:(r, v) => r.status === v },
+      { id:'dept', label:'All Departments', options:() => lk('departments','name'), test:(r, v) => String(r.department_id) === v },
+      { id:'pos', label:'All Positions', options:() => lk('positions','title'), test:(r, v) => String(r.position_id) === v }
+    ],
+    date: { key:'hire_date', type:'date', label:'Hired' },
+    columns: [
+      { label:'Employee', render: r => `<div class="cell-person"><img class="avatar" src="${esc(avatarOf(r))}" alt=""><div><div class="t">${esc(r.name)}</div><div class="s">${esc(r.email)}</div></div></div>` },
+      { label:'Department', render: r => esc(r.department_name || '—') },
+      { label:'Position', render: r => positionPill(r.position_title) },
+      { label:'Salary', render: r => `<span class="mono">${money(r.salary)}</span>` },
+      { label:'Status', render: r => statusPill(r.status) },
+      { label:'Hired', render: r => fmtDate(r.hire_date) }
+    ],
+    fields: [
+      { name:'profile_pic', label:'Profile Picture', type:'image', full:true },
+      { name:'name', label:'Full Name', type:'text', required:true },
+      { name:'email', label:'Email', type:'email', required:true },
+      { name:'phone', label:'Phone', type:'text' },
+      { name:'salary', label:'Basic Salary', type:'number', step:'0.01', min:'0', default:0 },
+      { name:'department_id', label:'Department', type:'select', options:() => lk('departments','name') },
+      { name:'position_id', label:'Position', type:'select', options:() => lk('positions','title') },
+      { name:'status', label:'Status', type:'select', options:['Active','On Leave','Inactive'], required:true, default:'Active' },
+      { name:'hire_date', label:'Hire Date', type:'date', default:todayStr }
+    ]
+  },
+  departments: {
+    title:'Departments', singular:'Department', endpoint:'departments',
+    searchText: r => [r.name, r.head, r.description].join(' '),
+    filters: [
+      { id:'size', label:'All Sizes', options:[{value:'yes', label:'Has employees'}, {value:'no', label:'Empty'}],
+        test:(r, v) => v === 'yes' ? r.employee_count > 0 : r.employee_count === 0 }
+    ],
+    columns: [
+      { label:'Department', render: r => `<div class="t" style="font-weight:600">${esc(r.name)}</div>` },
+      { label:'Head', render: r => esc(r.head || '—') },
+      { label:'Description', render: r => `<span class="muted">${esc(r.description || '—')}</span>` },
+      { label:'Employees', render: r => `<span class="mono">${r.employee_count ?? 0}</span>` }
+    ],
+    fields: [
+      { name:'name', label:'Department Name', type:'text', required:true, full:true },
+      { name:'head', label:'Department Head', type:'text', full:true },
+      { name:'description', label:'Description', type:'textarea', full:true }
+    ]
+  },
+  positions: {
+    title:'Positions', singular:'Position', endpoint:'positions',
+    searchText: r => [r.title, r.department_name, r.description, ...(r._emps || []).map(e => e.name)].join(' '),
+    filters: [
+      { id:'dept', label:'All Departments', options:() => lk('departments','name'), test:(r, v) => String(r.department_id) === v },
+      { id:'staff', label:'All Staffing', options:[{value:'filled', label:'Filled'}, {value:'vacant', label:'Vacant'}],
+        test:(r, v) => v === 'filled' ? r._emps.length > 0 : r._emps.length === 0 }
+    ],
+    columns: [
+      { label:'Position', render: r => `<div class="t" style="font-weight:600">${positionPill(r.title)}</div>` },
+      { label:'Department', render: r => esc(r.department_name || '—') },
+      { label:'Description', render: r => `<span class="muted">${esc(r.description || '—')}</span>` },
+      { label:'Assigned Employees', render: r => r._emps.length
+          ? `<div class="chips">${r._emps.map(e => `<span class="chip"><img class="avatar sm" src="${esc(avatarOf(e))}" alt="">${esc(e.name)}<button title="Unassign" data-act="unassign" data-emp="${e.id}"><i data-lucide="x"></i></button></span>`).join('')}</div>`
+          : '<span class="muted">No one assigned</span>' }
+    ],
+    extraActions: r => `<button class="btn btn-ghost btn-sm" data-act="assign" data-id="${r.id}"><i data-lucide="user-plus"></i> Assign Employee</button>`,
+    fields: [
+      { name:'title', label:'Position Title', type:'text', required:true, full:true },
+      { name:'department_id', label:'Department', type:'select', options:() => lk('departments','name'), full:true },
+      { name:'description', label:'Description', type:'textarea', full:true }
+    ]
+  },
+  attendance: {
+    title:'Attendance', singular:'Attendance Record', endpoint:'attendance',
+    searchText: r => [r.employee_name, r.status, r.date].join(' '),
+    filters: [
+      { id:'status', label:'All Statuses', options:['Present','Late','Half Day','Absent'], test:(r, v) => r.status === v },
+      deptViaEmp(), empFilter()
+    ],
+    date: { key:'date', type:'date', label:'Date' },
+    columns: [
+      { label:'Employee', render: r => personCell(r.employee_id) },
+      { label:'Date', render: r => fmtDate(r.date) },
+      { label:'Check In', render: r => `<span class="mono">${fmtTime(r.check_in)}</span>` },
+      { label:'Check Out', render: r => `<span class="mono">${fmtTime(r.check_out)}</span>` },
+      { label:'Status', render: r => statusPill(r.status) }
+    ],
+    fields: [
+      { name:'employee_id', label:'Employee', type:'select', options:() => lk('employees','name'), required:true, full:true },
+      { name:'date', label:'Date', type:'date', required:true, default:todayStr },
+      { name:'status', label:'Status', type:'select', options:['Present','Late','Half Day','Absent'], required:true, default:'Present' },
+      { name:'check_in', label:'Check In', type:'time' },
+      { name:'check_out', label:'Check Out', type:'time' }
+    ]
+  },
+  leaves: {
+    title:'Leaves', singular:'Leave Request', endpoint:'leaves',
+    searchText: r => [r.employee_name, r.leave_type, r.reason, r.status].join(' '),
+    filters: [
+      { id:'status', label:'All Statuses', options:['Pending','Approved','Rejected'], test:(r, v) => r.status === v },
+      { id:'type', label:'All Types', options:['Annual','Sick','Casual','Maternity','Paternity','Unpaid'], test:(r, v) => r.leave_type === v },
+      deptViaEmp(), empFilter()
+    ],
+    date: { key:'start_date', type:'date', label:'Starts' },
+    columns: [
+      { label:'Employee', render: r => personCell(r.employee_id) },
+      { label:'Type', render: r => esc(r.leave_type) },
+      { label:'From', render: r => fmtDate(r.start_date) },
+      { label:'To', render: r => fmtDate(r.end_date) },
+      { label:'Days', render: r => `<span class="mono">${Math.round((new Date(r.end_date) - new Date(r.start_date)) / 864e5) + 1}</span>` },
+      { label:'Reason', render: r => `<span class="muted">${esc(r.reason || '—')}</span>` },
+      { label:'Status', render: r => statusPill(r.status) }
+    ],
+    fields: [
+      { name:'employee_id', label:'Employee', type:'select', options:() => lk('employees','name'), required:true, full:true },
+      { name:'leave_type', label:'Leave Type', type:'select', options:['Annual','Sick','Casual','Maternity','Paternity','Unpaid'], required:true, default:'Annual' },
+      { name:'status', label:'Status', type:'select', options:['Pending','Approved','Rejected'], required:true, default:'Pending' },
+      { name:'start_date', label:'Start Date', type:'date', required:true, default:todayStr },
+      { name:'end_date', label:'End Date', type:'date', required:true, default:todayStr },
+      { name:'reason', label:'Reason', type:'textarea', full:true }
+    ]
+  },
+  payroll: {
+    title:'Payroll', singular:'Payroll', endpoint:'payroll',
+    searchText: r => [r.employee_name, r.month, r.status].join(' '),
+    filters: [
+      { id:'status', label:'All Statuses', options:['Pending','Paid'], test:(r, v) => r.status === v },
+      deptViaEmp(), empFilter()
+    ],
+    date: { key:'month', type:'month', label:'Month' },
+    columns: [
+      { label:'Employee', render: r => personCell(r.employee_id) },
+      { label:'Month', render: r => fmtMonth(r.month) },
+      { label:'Basic', render: r => `<span class="mono">${money(r.basic_salary)}</span>` },
+      { label:'Allowances', render: r => `<span class="mono">${money(r.allowances)}</span>` },
+      { label:'Deductions', render: r => `<span class="mono">${money(r.deductions)}</span>` },
+      { label:'Net Pay', render: r => `<strong class="mono">${money(r.net_salary)}</strong>` },
+      { label:'Status', render: r => statusPill(r.status) }
+    ],
+    fields: [
+      { name:'employee_id', label:'Employee', type:'select', options:() => lk('employees','name'), required:true, full:true },
+      { name:'month', label:'Pay Month', type:'month', required:true, default:monthStr },
+      { name:'status', label:'Status', type:'select', options:['Pending','Paid'], required:true, default:'Pending' },
+      { name:'basic_salary', label:'Basic Salary', type:'number', step:'0.01', min:'0', required:true },
+      { name:'allowances', label:'Allowances', type:'number', step:'0.01', min:'0', default:0 },
+      { name:'deductions', label:'Deductions', type:'number', step:'0.01', min:'0', default:0 },
+      { name:'net_salary', label:'Net Salary (auto)', type:'number', step:'0.01', readonly:true, default:0 }
+    ],
+    // Generate Payroll: auto-fetch the employee record and fill Basic Salary
+    onFormReady: (form, row) => {
+      const recalc = () => {
+        const n = v => parseFloat(form.elements[v].value) || 0;
+        form.elements.net_salary.value = (n('basic_salary') + n('allowances') - n('deductions')).toFixed(2);
+      };
+      ['basic_salary', 'allowances', 'deductions'].forEach(f => form.elements[f].addEventListener('input', recalc));
+      form.elements.employee_id.addEventListener('change', async ev => {
+        const id = ev.target.value;
+        if (!id) return;
+        try {
+          const emp = await api('/employees/' + id);
+          form.elements.basic_salary.value = emp.salary ?? 0;
+          recalc();
+        } catch (err) { toast(err.message, 'err'); }
+      });
+      if (!row) recalc();
+    }
+  }
+};
+const ROUTES = ['dashboard', 'employees', 'departments', 'positions', 'attendance', 'leaves', 'payroll'];
+const NAV = [
+  ['dashboard','Dashboard','layout-dashboard'], ['employees','Employees','users'], ['departments','Departments','building-2'],
+  ['positions','Positions','briefcase'], ['attendance','Attendance','calendar-check'], ['leaves','Leaves','calendar-off'], ['payroll','Payroll','wallet']
+];
+
+/* =========================================================
+   Data loading
+   ========================================================= */
+async function loadLookups() {
+  const [departments, positions, employees] = await Promise.all([api('/departments'), api('/positions'), api('/employees')]);
+  state.lookups = { departments, positions, employees };
+}
+async function loadSection(key) {
+  const cfg = SECTIONS[key];
+  await loadLookups();
+  let rows = state.lookups[key] || await api('/' + cfg.endpoint);
+  if (key === 'positions') rows = rows.map(p => ({ ...p, _emps: state.lookups.employees.filter(e => e.position_id === p.id) }));
+  state.rows[key] = rows;
+}
+
+/* =========================================================
+   Routing
+   ========================================================= */
+async function route() {
+  if (!getToken()) return;
+  const raw = location.hash.replace('#/', '');
+  const key = ROUTES.includes(raw) ? raw : 'dashboard';
+  if (raw !== key) { history.replaceState(null, '', '#/' + key); }
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === key));
+  $('#page-title').textContent = key === 'dashboard' ? 'Dashboard' : SECTIONS[key].title;
+  $('#sidebar').classList.remove('open');
+  charts.forEach(c => c.destroy()); charts = [];
+  $('#view').innerHTML = '<div class="skeleton"></div>';
+  try {
+    if (key === 'dashboard') await renderDashboard(); else await renderSection(key);
+  } catch (err) {
+    $('#view').innerHTML = `<div class="panel empty">${esc(err.message)}</div>`;
+  }
+  icons();
+}
+window.addEventListener('hashchange', route);
+
+/* =========================================================
+   Dashboard
+   ========================================================= */
+async function renderDashboard() {
+  const s = await api('/dashboard/stats');
+  const c = s.cards;
+  const cards = [
+    { label:'Total Employees', value:c.total_employees, sub:`${c.active_employees} active`, icon:'users', cls:'c-blue' },
+    { label:'Departments', value:c.departments, sub:`${c.positions} positions`, icon:'building-2', cls:'c-green' },
+    { label:'Present Today', value:c.present_today, sub:'Present + late', icon:'user-check', cls:'c-orange' },
+    { label:'Pending Leaves', value:c.pending_leaves, sub:'Awaiting approval', icon:'calendar-off', cls:'c-pink' },
+    { label:'Payroll This Month', value:money(c.monthly_payroll), sub:'Net pay total', icon:'wallet', cls:'c-cyan' }
+  ];
+  $('#view').innerHTML = `
+    <div class="grid-stats">${cards.map(k => `
+      <div class="stat ${k.cls}"><div class="ic"><i data-lucide="${k.icon}"></i></div>
+      <div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`).join('')}</div>
+    <div class="grid-3">
+      <section class="panel"><h3>Hiring Trend</h3><div class="chart-box"><canvas id="ch-hiring"></canvas></div></section>
+      <section class="panel"><h3>Department Mix</h3><div class="chart-box"><canvas id="ch-dept"></canvas></div></section>
+      <section class="panel"><h3>Employees by Position</h3>
+        <div class="emp-list">${s.employees.length ? s.employees.map(e => `
+          <div class="emp-row"><img class="avatar" src="${esc(avatarOf(e))}" alt=""><div class="name">${esc(e.name)}</div>${positionPill(e.position)}</div>`).join('')
+          : '<div class="empty">No employees yet</div>'}</div></section>
+    </div>
+    <div class="grid-2">
+      <section class="panel"><h3>Attendance Trend <span class="muted" style="font-size:12px;font-family:var(--font-body);font-weight:500">Last 7 days</span></h3><div class="chart-box"><canvas id="ch-att"></canvas></div></section>
+      <section class="panel"><h3>Status Breakdown</h3><div class="chart-box"><canvas id="ch-status"></canvas></div></section>
+    </div>`;
+
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.color = '#6B7280';
+  const DISTINCT = ['#7C3AED', '#F59E0B', '#10B981', '#EF4444', '#3B82F6', '#EC4899', '#14B8A6', '#84CC16', '#F97316', '#64748B'];
+  const noData = !s.status_breakdown.data.some(v => v > 0);
+
+  charts.push(new Chart($('#ch-hiring'), {
+    type:'bar',
+    data:{ labels:s.hiring_trend.labels, datasets:[{ label:'New hires', data:s.hiring_trend.data, backgroundColor:'#7C3AED', borderRadius:8, maxBarThickness:36 }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 }, grid:{ color:'#F0EEFA' } }, x:{ grid:{ display:false } } } }
+  }));
+  charts.push(new Chart($('#ch-dept'), {
+    type:'doughnut',
+    data:{ labels:s.department_mix.labels, datasets:[{ data:s.department_mix.data, backgroundColor:DISTINCT, borderWidth:3, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, usePointStyle:true } } } }
+  }));
+  charts.push(new Chart($('#ch-att'), {
+    type:'line',
+    data:{ labels:s.attendance_trend.labels, datasets:[
+      { label:'Present', data:s.attendance_trend.present, borderColor:'#10B981', backgroundColor:'#10B98122', fill:true, tension:.4, pointRadius:4 },
+      { label:'Late', data:s.attendance_trend.late, borderColor:'#F59E0B', tension:.4, pointRadius:4 },
+      { label:'Absent', data:s.attendance_trend.absent, borderColor:'#EF4444', tension:.4, pointRadius:4 }
+    ] },
+    options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false }, plugins:{ legend:{ position:'bottom', labels:{ usePointStyle:true, boxWidth:8 } } }, scales:{ y:{ beginAtZero:true, ticks:{ precision:0 }, grid:{ color:'#F0EEFA' } }, x:{ grid:{ display:false } } } }
+  }));
+  const STATUS_HEX = { 'Active':'#10B981', 'On Leave':'#F59E0B', 'Inactive':'#EF4444' };
+  charts.push(new Chart($('#ch-status'), {
+    type:'doughnut',
+    data:{ labels:s.status_breakdown.labels, datasets:[{ data:s.status_breakdown.data, backgroundColor:s.status_breakdown.labels.map((l, i) => STATUS_HEX[l] || DISTINCT[i]), borderWidth:3, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, usePointStyle:true } }, title:{ display:noData, text:'No data yet' } } }
+  }));
+}
+
+/* =========================================================
+   Generic section (toolbar + table + modals)
+   ========================================================= */
+const optList = o => (typeof o === 'function' ? o() : o).map(x => typeof x === 'object' ? x : { value: x, label: x });
+
+async function renderSection(key) {
+  const cfg = SECTIONS[key];
+  state.ui[key] = state.ui[key] || { q:'', filters:{}, from:'', to:'' };
+  const ui = state.ui[key];
+  await loadSection(key);
+  $('#view').innerHTML = `
+    <div class="toolbar">
+      <div class="search-box"><i data-lucide="search"></i><input class="input" id="tb-q" type="search" placeholder="Search ${cfg.title.toLowerCase()}…" value="${esc(ui.q)}"></div>
+      ${cfg.filters.map(f => `<select class="input" data-filter="${f.id}"><option value="">${f.label}</option>${optList(f.options).map(o => `<option value="${esc(o.value)}" ${ui.filters[f.id] === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`).join('')}
+      ${cfg.date ? `<div class="date-range">${cfg.date.label}
+        <input class="input" type="${cfg.date.type}" id="tb-from" value="${esc(ui.from)}" title="From"> to
+        <input class="input" type="${cfg.date.type}" id="tb-to" value="${esc(ui.to)}" title="To"></div>` : ''}
+      <button class="btn btn-ghost btn-sm" id="tb-reset"><i data-lucide="rotate-ccw"></i> Reset</button>
+      <button class="btn btn-primary spacer" id="tb-add"><i data-lucide="plus"></i> Add ${cfg.singular}</button>
+    </div>
+    <div class="table-card"><div class="table-wrap" id="table-holder"></div><div class="table-foot" id="table-foot"></div></div>`;
+
+  $('#tb-q').addEventListener('input', e => { ui.q = e.target.value; renderTable(key); });
+  document.querySelectorAll('[data-filter]').forEach(sel => sel.addEventListener('change', e => { ui.filters[sel.dataset.filter] = e.target.value; renderTable(key); }));
+  if (cfg.date) {
+    $('#tb-from').addEventListener('change', e => { ui.from = e.target.value; renderTable(key); });
+    $('#tb-to').addEventListener('change', e => { ui.to = e.target.value; renderTable(key); });
+  }
+  $('#tb-reset').onclick = () => { state.ui[key] = { q:'', filters:{}, from:'', to:'' }; renderSection(key).then(icons); };
+  $('#tb-add').onclick = () => openForm(key, null);
+  $('#table-holder').addEventListener('click', e => onTableClick(e, key));
+  renderTable(key);
+}
+
+function filteredRows(key) {
+  const cfg = SECTIONS[key], ui = state.ui[key], q = ui.q.trim().toLowerCase();
+  return (state.rows[key] || []).filter(r => {
+    if (q && !cfg.searchText(r).toLowerCase().includes(q)) return false;
+    for (const f of cfg.filters) { const v = ui.filters[f.id]; if (v && !f.test(r, v)) return false; }
+    if (cfg.date) {
+      const val = r[cfg.date.key] || '';
+      if (ui.from && val < ui.from) return false;
+      if (ui.to && val > ui.to) return false;
+    }
+    return true;
+  });
+}
+
+function renderTable(key) {
+  const cfg = SECTIONS[key], rows = filteredRows(key), total = (state.rows[key] || []).length;
+  $('#table-holder').innerHTML = rows.length ? `
+    <table><thead><tr>${cfg.columns.map(c => `<th>${c.label}</th>`).join('')}<th style="text-align:right">Actions</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>${cfg.columns.map(c => `<td>${c.render(r)}</td>`).join('')}
+      <td><div class="actions">${cfg.extraActions ? cfg.extraActions(r) : ''}
+        <button class="icon-btn edit" title="Edit" data-act="edit" data-id="${r.id}"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn del" title="Delete" data-act="delete" data-id="${r.id}"><i data-lucide="trash-2"></i></button></div></td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty"><i data-lucide="inbox" style="width:36px;height:36px;margin-bottom:8px"></i><div>No ${cfg.title.toLowerCase()} found.</div></div>`;
+  $('#table-foot').textContent = `Showing ${rows.length} of ${total} ${cfg.title.toLowerCase()}`;
+  icons();
+}
+
+async function onTableClick(e, key) {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const cfg = SECTIONS[key], act = btn.dataset.act, id = Number(btn.dataset.id);
+  const row = (state.rows[key] || []).find(r => r.id === id);
+  try {
+    if (act === 'edit') openForm(key, row);
+    else if (act === 'assign') openAssign(row);
+    else if (act === 'unassign') {
+      await api('/employees/' + btn.dataset.emp, 'PUT', { position_id: null });
+      toast('Employee unassigned');
+      await refreshSection(key);
+    } else if (act === 'delete') {
+      const label = row.name || row.title || row.employee_name || (cfg.singular + ' #' + row.id);
+      if (await confirmDelete(label)) {
+        await api(`/${cfg.endpoint}/${id}`, 'DELETE');
+        toast(cfg.singular + ' deleted');
+        await refreshSection(key);
+      }
+    }
+  } catch (err) { toast(err.message, 'err'); }
+}
+async function refreshSection(key) { await loadSection(key); renderTable(key); }
+
+/* ---------- Add / Edit modal ---------- */
+function fieldHTML(f, val, row) {
+  const id = 'f_' + f.name, req = f.required ? 'required' : '';
+  const cls = 'field' + (f.full ? ' full' : '');
+  if (f.type === 'image') {
+    const nameVal = row ? row.name : '';
+    return `<div class="${cls}"><label>${f.label}</label>
+      <div class="img-row"><img id="img-prev" class="avatar lg" src="${esc(val || defaultAvatar(nameVal))}" alt="">
+      <div class="btns"><input type="file" id="${id}" accept="image/*">
+      <button type="button" class="btn btn-ghost btn-sm" id="img-clear"><i data-lucide="trash-2"></i> Remove photo</button>
+      <small>Automatically resized to max 200×200px</small></div></div></div>`;
+  }
+  if (f.type === 'select') {
+    const opts = optList(f.options);
+    return `<div class="${cls}"><label for="${id}">${f.label}${f.required ? ' *' : ''}</label>
+      <select class="input" id="${id}" name="${f.name}" ${req}><option value="">${f.required ? 'Select…' : '— None —'}</option>
+      ${opts.map(o => `<option value="${esc(o.value)}" ${String(val ?? '') === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>`;
+  }
+  if (f.type === 'textarea') return `<div class="${cls}"><label for="${id}">${f.label}</label><textarea class="input" id="${id}" name="${f.name}">${esc(val ?? '')}</textarea></div>`;
+  const extra = [f.step ? `step="${f.step}"` : '', f.min !== undefined ? `min="${f.min}"` : '', f.readonly ? 'readonly' : ''].join(' ');
+  const shown = f.type === 'time' ? (val ? String(val).slice(0, 5) : '') : (val ?? '');
+  return `<div class="${cls}"><label for="${id}">${f.label}${f.required ? ' *' : ''}</label><input class="input" id="${id}" name="${f.name}" type="${f.type}" value="${esc(shown)}" ${req} ${extra}></div>`;
+}
+
+function openForm(key, row) {
+  const cfg = SECTIONS[key], isEdit = !!row;
+  let pending; // undefined = unchanged, null = removed, string = new Base64 image
+  const dv = f => typeof f.default === 'function' ? f.default() : (f.default ?? '');
+  const body = `<form id="mform" class="form-grid" novalidate>${cfg.fields.map(f => fieldHTML(f, isEdit ? row[f.name] : dv(f), row)).join('')}</form>`;
+  openModal({
+    title: (isEdit ? 'Edit ' : 'Add ') + cfg.singular, body,
+    footer: `<button class="btn btn-ghost" id="m-cancel" type="button">Cancel</button><button class="btn btn-primary" id="m-save" type="button"><i data-lucide="check"></i> ${isEdit ? 'Save Changes' : 'Create'}</button>`
+  });
+  const form = $('#mform');
+  $('#m-cancel').onclick = closeModal;
+  if (cfg.onFormReady) cfg.onFormReady(form, row);
+
+  const imgField = cfg.fields.find(f => f.type === 'image');
+  if (imgField) {
+    const fileInput = $('#f_' + imgField.name), prev = $('#img-prev');
+    fileInput.addEventListener('change', async () => {
+      if (!fileInput.files[0]) return;
+      try { pending = await resizeImage(fileInput.files[0], 200); prev.src = pending; }
+      catch (err) { toast(err.message, 'err'); fileInput.value = ''; }
+    });
+    $('#img-clear').onclick = () => { pending = null; fileInput.value = ''; prev.src = defaultAvatar(form.elements.name ? form.elements.name.value : ''); };
+    if (form.elements.name) form.elements.name.addEventListener('input', e => {
+      const hasImg = pending ? true : (pending === null ? false : !!(row && row.profile_pic));
+      if (!hasImg) prev.src = defaultAvatar(e.target.value);
+    });
+  }
+
+  const save = async () => {
+    if (!form.reportValidity()) return;
+    const payload = {};
+    for (const f of cfg.fields) {
+      if (f.type === 'image') { if (pending !== undefined) payload[f.name] = pending; continue; }
+      payload[f.name] = form.elements[f.name].value;
+    }
+    const btn = $('#m-save'); btn.disabled = true;
+    try {
+      await api(isEdit ? `/${cfg.endpoint}/${row.id}` : `/${cfg.endpoint}`, isEdit ? 'PUT' : 'POST', payload);
+      closeModal();
+      toast(cfg.singular + (isEdit ? ' updated' : ' created'));
+      await refreshSection(key);
+    } catch (err) { toast(err.message, 'err'); btn.disabled = false; }
+  };
+  $('#m-save').onclick = save;
+  form.addEventListener('submit', e => { e.preventDefault(); save(); });
+}
+
+/* ---------- Positions: Assign Employee ---------- */
+function openAssign(pos) {
+  const emps = state.lookups.employees;
+  openModal({
+    title: 'Assign Employee to ' + pos.title, small: true,
+    body: `<div class="field"><label for="as-emp">Employee</label>
+      <select class="input" id="as-emp"><option value="">Select employee…</option>
+      ${emps.map(e => `<option value="${e.id}" ${e.position_id === pos.id ? 'disabled' : ''}>${esc(e.name)} — ${esc(e.position_title || 'Unassigned')}</option>`).join('')}</select></div>
+      <p class="muted" style="font-size:12.5px">Only the position is updated; all other employee data stays unchanged.</p>`,
+    footer: `<button class="btn btn-ghost" id="as-cancel">Cancel</button><button class="btn btn-primary" id="as-save"><i data-lucide="user-plus"></i> Assign</button>`
+  });
+  $('#as-cancel').onclick = closeModal;
+  $('#as-save').onclick = async () => {
+    const id = $('#as-emp').value;
+    if (!id) return toast('Please select an employee', 'err');
+    try {
+      await api('/employees/' + id, 'PUT', { position_id: pos.id });
+      closeModal(); toast('Employee assigned');
+      await refreshSection('positions');
+    } catch (err) { toast(err.message, 'err'); }
+  };
+}
+
+/* =========================================================
+   Auth & bootstrap
+   ========================================================= */
+function showLogin() {
+  $('#app-view').classList.add('hidden');
+  $('#login-view').classList.remove('hidden');
+  icons();
+}
+function showApp() {
+  $('#login-view').classList.add('hidden');
+  $('#app-view').classList.remove('hidden');
+  let user = {};
+  try { user = JSON.parse(localStorage.getItem(USER_KEY) || '{}'); } catch (e) {}
+  const nm = user.name || 'Admin';
+  $('#user-name').textContent = nm;
+  $('#user-dot').textContent = nm.charAt(0).toUpperCase();
+  $('#nav').innerHTML = NAV.map(([k, l, i]) => `<a href="#/${k}" data-route="${k}"><i data-lucide="${i}"></i>${l}</a>`).join('');
+  icons();
+  route();
+}
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  charts.forEach(c => c.destroy()); charts = [];
+  closeModal();
+  history.replaceState(null, '', location.pathname);
+  showLogin();
+}
+
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#login-btn'), err = $('#login-error');
+  err.classList.add('hidden'); btn.disabled = true;
+  try {
+    const res = await api('/login', 'POST', { email: $('#login-email').value.trim(), password: $('#login-pass').value });
+    localStorage.setItem(TOKEN_KEY, res.token);
+    localStorage.setItem(USER_KEY, JSON.stringify(res.user || {}));
+    showApp();
+  } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
+  btn.disabled = false;
+});
+$('#logout-btn').addEventListener('click', logout);
+$('#menu-btn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+
+if (getToken()) showApp(); else showLogin();
+</script>
+</body>
+</html>
